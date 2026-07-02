@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แฟ้มสะสมผลงาน | ไมซาน อาสาบาโง</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Font (Kanit) -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- GLOBAL STYLE & SYSTEM VARIABLE --- */
+        :root {
+            --primary-orange: #ff6b00;
+            --accent-gold: #ffc107;
+            --dark-bg: #0a0a0a;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --light-text: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.light {
+            --dark-bg: #f4f4f7;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --light-text: #111111;
+        }
+
+        /* --- PRELOADER --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 99999;
+            transition: opacity 0.6s ease;
+        }
+        #loader h1 {
+            color: var(--accent-gold);
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+        }
+
+        /* --- INTERACTIVE UTILITIES --- */
+        #progressBar {
+            position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+            background: linear-gradient(90deg, var(--primary-orange), var(--accent-gold));
+            z-index: 9999;
+        }
+
+        #cursorGlow {
+            position: fixed; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,107,0,0.08) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+            transform: translate(-50%, -50%); z-index: 1;
+        }
+
+        #topBtn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 50px; height: 50px; border-radius: 50%;
+            display: none; z-index: 999; border: none;
+            background: var(--primary-orange); color: white;
+            box-shadow: 0 4px 15px rgba(255,107,0,0.3);
+            transition: 0.3s;
+        }
+        #topBtn:hover { transform: translateY(-5px); background: var(--accent-gold); color: #000; }
+
+        .social-sidebar {
+            position: fixed; top: 50%; right: 25px; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 15px; z-index: 999;
+        }
+        .social-sidebar a {
+            width: 45px; height: 45px; background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            color: var(--primary-orange); border: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; text-decoration: none; transition: 0.3s;
+        }
+        .social-sidebar a:hover { transform: scale(1.15); background: var(--primary-orange); color: white; }
+
+        /* --- COMPONENTS & SECTIONS --- */
+        .navbar {
+            background: rgba(10, 10, 10, 0.7) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 20px 0;
+        }
+        body.light .navbar { background: rgba(255, 255, 255, 0.8) !important; }
+        .navbar-nav .nav-link { color: var(--light-text) !important; font-weight: 500; margin-left: 25px; transition: 0.3s; }
+        .navbar-nav .nav-link:hover { color: var(--primary-orange) !important; }
+
+        .hero {
+            min-height: 100vh; position: relative; overflow: hidden;
+            display: flex; align-items: center; z-index: 2;
+        }
+        .hero::before {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent, var(--dark-bg)); z-index: -1;
+        }
+
+        h1.hero-title { font-size: 5.5rem; font-weight: 900; line-height: 1.1; letter-spacing: -2px; }
+        .orange-text { color: var(--primary-orange); }
+        
+        .btn-premium {
+            background: var(--primary-orange); color: white; border: none;
+            padding: 12px 30px; font-weight: 500; border-radius: 4px; transition: 0.3s;
+        }
+        .btn-premium:hover { background: var(--accent-gold); color: black; transform: translateY(-3px); }
+
+        /* --- GLASSMORPHISM CARD & HOVER --- */
+        .custom-card {
+            background: var(--card-bg); 
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px; overflow: hidden; transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .custom-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(255, 107, 0, 0.12);
+            border-color: rgba(255,107,0,0.3);
+        }
+        .custom-card img { transition: 0.6s ease; object-fit: cover; }
+        .custom-card:hover img { transform: scale(1.05); }
+
+        /* --- FILTER BUTTONS --- */
+        .filter-btn {
+            background: transparent; color: var(--light-text); border: 1px solid var(--glass-border);
+            padding: 8px 20px; border-radius: 30px; transition: 0.3s; margin: 5px;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary-orange); color: white; border-color: var(--primary-orange);
+        }
+
+        /* --- DYNAMIC PROGRESS BAR --- */
+        .progress { height: 10px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+        body.light .progress { background: rgba(0,0,0,0.05); }
+        .progress-bar { width: 0%; transition: width 1.5s cubic-bezier(0.1, 1, 0.1, 1); }
+
+        /* --- ADVANCED TIMELINE --- */
+        .timeline { border-left: 3px solid var(--primary-orange); padding-left: 30px; }
+        .timeline-item { position: relative; }
+        .timeline-item::before {
+            content: ""; position: absolute; left: -37px; top: 5px;
+            width: 12px; height: 12px; border-radius: 50%; background: var(--accent-gold);
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+
+        /* --- TOAST NOTIFICATION --- */
+        .toast-container { z-index: 1055; }
+
+        @media (max-width: 991px) {
+            h1.hero-title { font-size: 3.5rem; }
+            .navbar-collapse { background: var(--card-bg); backdrop-filter: blur(20px); padding: 20px; border-radius: 10px; margin-top: 15px; }
+            .social-sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PRELOADER -->
+    <div id="loader">
+        <h1 class="text-center animate__animated animate__pulse animate__infinite">MISAN PORTFOLIO</h1>
+        <div class="spinner-border text-warning mt-3" role="status"></div>
+    </div>
+
+    <!-- UTILITIES -->
+    <div id="progressBar"></div>
+    <div id="cursorGlow"></div>
+    <button id="topBtn"><i class="bi bi-arrow-up"></i></button>
+
+    <!-- FLOATING SOCIALS -->
+    <div class="social-sidebar">
+        <a href="#"><i class="bi bi-facebook"></i></a>
+        <a href="#"><i class="bi bi-instagram"></i></a>
+        <a href="#"><i class="bi bi-github"></i></a>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container position-fixed bottom-0 start-0 p-3">
+        <div id="contactToast" class="toast align-items-center text-white bg-success border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill me-2"></i> ระบบส่งข้อความของข้อมูลคุณเรียบร้อยแล้ว! ขอบคุณครับ
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg fixed-top navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-3 text-uppercase tracking-wider" href="#">
+                M<span class="orange-text">.</span>ASA
+            </a>
+            <div class="d-flex align-items-center order-lg-3">
+                <button id="themeBtn" class="btn btn-outline-warning btn-sm px-2 py-1 ms-2">🌙</button>
+                <button class="navbar-toggler ms-2" data-bs-toggle="collapse" data-bs-target="#menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto text-center">
+                    <li class="nav-item"><a class="nav-link" href="#">หน้าแรก</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#services">บริการ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#projects">ผลงาน</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#skills">ทักษะ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">เกี่ยวกับฉัน</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">ติดต่อ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7" data-aos="fade-right">
+                    <p class="text-warning text-uppercase fw-bold tracking-widest mb-2">[ DIGITAL ARCHIVE CREATIVE // 2026 ]</p>
+                    <h1 class="hero-title mb-3">ไมซาน อาสาบาโง<br><span class="orange-text" id="typing"></span></h1>
+                    <p class="lead text-secondary-emphasis mb-4">
+                        สวัสดีครับ ผมเป็นนักศึกษาและนักออกแบบสื่อดิจิทัล มุ่งเน้นการสร้างสรรค์อัตลักษณ์แบรนด์ โครงสร้างหน้าเว็บแบบโมเดิร์น และระบบงานกราฟิกที่เปี่ยมด้วยระเบียบวินัยความสวยงาม
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#projects" class="btn btn-premium btn-lg">สำรวจผลงาน</a>
+                        <a href="#" class="btn btn-outline-light btn-lg"><i class="bi bi-download me-2"></i>ดาวน์โหลด Resume</a>
+                    </div>
+                </div>
+                <div class="col-lg-5 text-center" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="p-5">
+                        <i class="bi bi-palette-fill text-warning" style="font-size: 9rem; filter: drop-shadow(0 10px 20px rgba(255,193,7,0.2));"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COUNTER STATISTICS -->
+    <section id="counter-section" class="py-5 border-top border-bottom border-secondary-subtle bg-black/20">
+        <div class="container text-center">
+            <div class="row g-4">
+                <div class="col-4">
+                    <h2 class="fw-bold text-warning display-4 mb-0" id="projectNum">0</h2>
+                    <p class="text-secondary small tracking-wider mt-2">PROJECTS</p>
+                </div>
+                <div class="col-4">
+                    <h2 class="fw-bold text-warning display-4 mb-0" id="clientNum">0</h2>
+                    <p class="text-secondary small tracking-wider mt-2">CLIENTS</p>
+                </div>
+                <div class="col-4">
+                    <h2 class="fw-bold text-warning display-4 mb-0" id="awardNum">0</h2>
+                    <p class="text-secondary small tracking-wider mt-2">AWARDS</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="py-5 my-5">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-warning">ขอบเขตบริการ</h2>
+                <p class="text-secondary">โซลูชันการออกแบบและพัฒนาผลิตภัณฑ์ดิจิทัลที่ครบวงจร</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="custom-card p-4 h-100 text-center card-body">
+                        <i class="bi bi-palette-fill display-4 text-warning mb-3 d-block"></i>
+                        <h3>ออกแบบกราฟิก</h3>
+                        <p class="text-secondary mt-2">สร้างสรรค์โลโก้ คอนเซปต์แบรนด์ แบนเนอร์ และสื่อโฆษณาเพื่อการสื่อสารที่มีประสิทธิภาพ</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="custom-card p-4 h-100 text-center card-body">
+                        <i class="bi bi-code-slash display-4 text-warning mb-3 d-block"></i>
+                        <h3>พัฒนาเว็บไซต์</h3>
+                        <p class="text-secondary mt-2">เนรมิตโครงสร้างหน้าเว็บที่ยืดหยุ่น ไว และเข้ากันได้กับหน้าจอทุกรูปแบบด้วย Bootstrap 5</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="custom-card p-4 h-100 text-center card-body">
+                        <i class="bi bi-brush-fill display-4 text-warning mb-3 d-block"></i>
+                        <h3>Brand Identity</h3>
+                        <p class="text-secondary mt-2">วางระบบสี ตัวอักษร และคู่มืออ้างอิงอัตลักษณ์เพื่อสร้างภาพจำที่เหนียวแน่นให้แก่องค์กร</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECTS ARCHIVE (WITH PORTFOLIO FILTER) -->
+    <section id="projects" class="py-5 bg-black/20">
+        <div class="container">
+            <div class="text-center mb-4" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-warning">ผลงานคัดสรร</h2>
+                <p class="text-secondary">กรณีศึกษาและตัวอย่างชิ้นงานออกแบบที่ผสมผสาน Code และ Art</p>
+            </div>
+
+            <!-- Portfolio Filter Tabs -->
+            <div class="text-center mb-5" data-aos="fade-up" data-aos-delay="100">
+                <button class="filter-btn active" onclick="filterSelection('all')">ทั้งหมด</button>
+                <button class="filter-btn" onclick="filterSelection('graphic')">งานกราฟิก</button>
+                <button class="filter-btn" onclick="filterSelection('web')">พัฒนาเว็บ</button>
+            </div>
+
+            <div class="row g-4">
+                <!-- Project 1 -->
+                <div class="col-md-4 portfolio-item graphic" data-aos="zoom-in">
+                    <div class="custom-card h-100">
+                        <div class="overflow-hidden aspect-video">
+                            <img src="https://picsum.photos/600/450?1" class="w-100 h-100" alt="Project 1">
+                        </div>
+                        <div class="p-4">
+                            <h4 class="text-warning">Brand Logo Engineering</h4>
+                            <p class="text-secondary small my-3">วิเคราะห์ ตกผลึก และออกแบบโลโก้ให้แก่ธุรกิจยุคใหม่ มุ่งเน้นรูปทรงเรขาคณิตที่เหนือกาลเวลา</p>
+                            <button class="btn btn-outline-warning w-100 btn-sm" data-bs-toggle="modal" data-bs-target="#projectModal" onclick="setupModal('Brand Logo Engineering', 'https://picsum.photos/900/550?1', 'รายละเอียดเชิงลึกเกี่ยวกับโปรเจกต์การออกแบบอัตลักษณ์แบรนด์ ชิ้นงานนี้เน้นการเข้าถึงผู้บริโภคด้วยความเรียบง่ายและทันสมัย')">เจาะลึกเคสนี้</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 2 -->
+                <div class="col-md-4 portfolio-item web" data-aos="zoom-in">
+                    <div class="custom-card h-100">
+                        <div class="overflow-hidden aspect-video">
+                            <img src="https://picsum.photos/600/450?2" class="w-100 h-100" alt="Project 2">
+                        </div>
+                        <div class="p-4">
+                            <h4 class="text-warning">Premium Web Structure</h4>
+                            <p class="text-secondary small my-3">พัฒนาหน้า Landing Page สถาปัตยกรรมโค้ดสะอาด ประสิทธิภาพสูง คอนทราสต์สว่างมืดสมบูรณ์</p>
+                            <button class="btn btn-outline-warning w-100 btn-sm" data-bs-toggle="modal" data-bs-target="#projectModal" onclick="setupModal('Premium Web Structure', 'https://picsum.photos/900/550?2', 'งานพัฒนาระบบอินเทอร์เฟซผู้ใช้งาน หน้าเว็บนี้รองรับ Responsive สมบูรณ์แบบ คลีน และโหลดเร็วเป็นพิเศษ')">เจาะลึกเคสนี้</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project 3 -->
+                <div class="col-md-4 portfolio-item graphic" data-aos="zoom-in">
+                    <div class="custom-card h-100">
+                        <div class="overflow-hidden aspect-video">
+                            <img src="https://picsum.photos/600/450?3" class="w-100 h-100" alt="Project 3">
+                        </div>
+                        <div class="p-4">
+                            <h4 class="text-warning">Typographic Posters</h4>
+                            <p class="text-secondary small my-3">งานทดลองจัดวางตัวอักษรและคู่สีสไตล์ Swiss Modernism เพื่อจัดพิมพ์ลงบนสื่อแผ่นโปสเตอร์</p>
+                            <button class="btn btn-outline-warning w-100 btn-sm" data-bs-toggle="modal" data-bs-target="#projectModal" onclick="setupModal('Typographic Posters', 'https://picsum.photos/900/550?3', 'โปสเตอร์ซีรีส์งานทดลอง มุ่งเน้นการใช้น้ำหนักฟอนต์ที่ต่างกันอย่างสุดขั้วเพื่อนำสายตาผู้อ่านในงานนิทรรศการ')">เจาะลึกเคสนี้</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SKILLS (WITH INTERACTIVE TRIGGER) -->
+    <section id="skills" class="py-5 my-5">
+        <div class="container">
+            <h2 class="text-center text-warning fw-bold mb-5" data-aos="fade-up">ความเชี่ยวชาญ (Skills)</h2>
+            <div class="row g-4">
+                <div class="col-md-6" data-aos="fade-right">
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1"><span>HTML / CSS Core</span><span class="text-warning">95%</span></div>
+                        <div class="progress"><div class="progress-bar bg-warning" data-skill="95%"></div></div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1"><span>Bootstrap 5 Framework</span><span class="text-warning">90%</span></div>
+                        <div class="progress"><div class="progress-bar bg-success" data-skill="90%"></div></div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1"><span>Vanilla JavaScript</span><span class="text-warning">80%</span></div>
+                        <div class="progress"><div class="progress-bar bg-danger" style="background-color: #dc3545;" data-skill="80%"></div></div>
+                    </div>
+                </div>
+                <div class="col-md-6" data-aos="fade-left">
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1"><span>Adobe Photoshop</span><span class="text-warning">85%</span></div>
+                        <div class="progress"><div class="progress-bar bg-primary" data-skill="85%"></div></div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1"><span>Adobe Illustrator</span><span class="text-warning">88%</span></div>
+                        <div class="progress"><div class="progress-bar bg-warning" data-skill="88%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EDUCATION & TIMELINE EXPERIENCES -->
+    <section id="about" class="py-5 bg-black/20">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <h3 class="text-warning fw-bold mb-4"><i class="bi bi-mortarboard-fill me-2"></i>ประวัติการศึกษา</h3>
+                    <div class="timeline">
+                        <div class="timeline-item mb-4">
+                            <h5 class="text-white-50">2024 - ปัจจุบัน</h5>
+                            <h4>สาขาเทคโนโลยีสารสนเทศ</h4>
+                            <p class="text-secondary">ศึกษาเจาะลึกเกี่ยวกับการเขียนโปรแกรมสถาปัตยกรรมเว็บ เครือข่าย และการออกแบบดิจิทัลคอนเทนต์</p>
+                        </div>
+                        <div class="timeline-item">
+                            <h5 class="text-white-50">2021 - 2023</h5>
+                            <h4>สำเร็จการศึกษามัธยมปลาย</h4>
+                            <p class="text-secondary">สายการเรียนวิทยาศาสตร์-คณิตศาสตร์ พัฒนาพื้นฐานการคิดเชิงตรรกะและการคำนวณ</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left">
+                    <h3 class="text-warning fw-bold mb-4"><i class="bi bi-briefcase-fill me-2"></i>ประสบการณ์ทำงาน</h3>
+                    <div class="timeline">
+                        <div class="timeline-item mb-4">
+                            <h5 class="text-white-50">2026</h5>
+                            <h4>Junior Web Designer</h4>
+                            <p class="text-secondary">ออกแบบโครงสร้างธีมหน้าเว็บไซต์ คุมโทนอารมณ์ และจัดสรรอินเทอร์เฟซผู้ใช้แบบ Responsive</p>
+                        </div>
+                        <div class="timeline-item">
+                            <h5 class="text-white-50">2025</h5>
+                            <h4>Freelance Graphic Designer</h4>
+                            <p class="text-secondary">รับออกแบบอัตลักษณ์ บรรจุภัณฑ์ และป้ายโฆษณาออนไลน์ให้แก่ผู้ประกอบการอิสระ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT ZONE (WITH INTEGRATED VALIDATION) -->
+    <section id="contact" class="py-5 my-5">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-warning">มาสร้างสรรค์ผลงานร่วมกัน</h2>
+                <p class="text-secondary">ยินดีให้คำปรึกษาด้านงานออกแบบและโครงสร้างหน้าเว็บโปรเจกต์ของคุณ</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-5" data-aos="fade-right">
+                    <div class="custom-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <h3 class="text-warning mb-4">ข้อมูลติดต่อทางการ</h3>
+                            <p><i class="bi bi-person-fill text-warning me-2"></i> <strong>นักออกแบบ:</strong> ไมซาน อาสาบาโง</p>
+                            <p><i class="bi bi-envelope-fill text-warning me-2"></i> <strong>อีเมล:</strong> misanxasa@email.com</p>
+                            <p><i class="bi bi-telephone-fill text-warning me-2"></i> <strong>สายด่วน:</strong> 095-395-1268</p>
+                            <p><i class="bi bi-geo-alt-fill text-warning me-2"></i> <strong>ที่ตั้งสตูดิโอ:</strong> ยะลา, ประเทศไทย</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7" data-aos="fade-left">
+                    <div class="custom-card p-4">
+                        <h3 class="text-warning mb-4">ส่งข้อความด่วน</h3>
+                        <form id="contactForm" onsubmit="handleContactSubmit(event)">
+                            <div class="mb-3">
+                                <label class="form-label">ชื่อของคุณ</label>
+                                <input type="text" id="formName" class="form-control bg-dark text-white border-secondary" placeholder="กรอกชื่อ-นามสกุล" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">ที่อยู่อีเมล</label>
+                                <input type="email" id="formEmail" class="form-control bg-dark text-white border-secondary" placeholder="example@email.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">รายละเอียดไอเดียงาน</label>
+                                <textarea id="formMessage" class="form-control bg-dark text-white border-secondary" rows="4" placeholder="พิมพ์รายละเอียดโปรเจกต์..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-premium w-100 py-3"><i class="bi bi-send-fill me-2"></i>เปิดบรีฟส่งข้อความ</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER TERMINAL -->
+    <footer class="bg-black text-center text-light py-5 border-top border-secondary-subtle">
+        <h2 class="text-warning fw-bold">ขอบคุณสำหรับการเยี่ยมชม</h2>
+        <p class="text-secondary small mt-2">© 2026 M.ASA • Built with HTML, CSS, Bootstrap 5 & Passion.</p>
+    </footer>
+
+    <!-- INTERACTIVE PROJECT MODAL CONTAINER -->
+    <div class="modal fade" id="projectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-warning" id="modalTitle">รายละเอียดชิ้นงาน</h5>
+                    <button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" class="img-fluid rounded mb-4 shadow" alt="Preview">
+                    <p id="modalDescription" class="text-secondary px-3 text-start"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE DEPENDENCIES SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+    <script>
+        // --- 1. INITIALIZE ANIMATIONS ---
+        AOS.init({ duration: 1000, once: true });
+
+        // --- 2. LOADER CLOSURE ---
+        window.addEventListener("load", function() {
+            const loader = document.getElementById("loader");
+            setTimeout(() => {
+                loader.style.opacity = "0";
+                setTimeout(() => loader.style.display = "none", 600);
+            }, 800);
+        });
+
+        // --- 3. TYPING EFFECT ---
+        const typingText = "นักออกแบบกราฟิก และนักพัฒนาเว็บ UI/UX";
+        let letterIdx = 0;
+        function playTyping() {
+            if (letterIdx < typingText.length) {
+                document.getElementById("typing").innerHTML += typingText.charAt(letterIdx);
+                letterIdx++;
+                setTimeout(playTyping, 90);
+            }
+        }
+        setTimeout(playTyping, 1200);
+
+        // --- 4. BACK TO TOP & SCROLL INDICATORS ---
+        const topBtn = document.getElementById("topBtn");
+        window.addEventListener("scroll", () => {
+            let winScroll = document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("progressBar").style.width = (winScroll / height) * 100 + "%";
+
+            if (winScroll > 400) { topBtn.style.display = "block"; } 
+            else { topBtn.style.display = "none"; }
+        });
+        topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+        // --- 5. INTERACTIVE CURSOR BEAM ---
+        document.addEventListener("mousemove", (e) => {
+            const glow = document.getElementById("cursorGlow");
+            glow.style.left = e.clientX + "px";
+            glow.style.top = e.clientY + "px";
+        });
+
+        // --- 6. SMART METRIC COUNTER WITH SCROLL-TRIGGER ---
+        let countTriggered = false;
+        function runCounter(id, targetMax) {
+            let current = 0;
+            let timer = setInterval(() => {
+                current++;
+                document.getElementById(id).innerHTML = current;
+                if (current >= targetMax) clearInterval(timer);
+            }, 30);
+        }
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            if(entries[0].isIntersecting && !countTriggered) {
+                countTriggered = true;
+                runCounter("projectNum", 50);
+                runCounter("clientNum", 20);
+                runCounter("awardNum", 10);
+            }
+        }, { threshold: 0.5 });
+        counterObserver.observe(document.getElementById("counter-section"));
+
+        // --- 7. SMART SKILL PROGRESS BAR LOADER ---
+        const skillObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    const bars = entry.target.querySelectorAll('.progress-bar');
+                    bars.forEach(bar => {
+                        const targetVal = bar.getAttribute('data-skill');
+                        bar.style.width = targetVal;
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+        skillObserver.observe(document.getElementById("skills"));
+
+        // --- 8. PORTFOLIO INTERACTIVE FILTER ---
+        function filterSelection(category) {
+            const items = document.querySelectorAll('.portfolio-item');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            items.forEach(item => {
+                if (category === 'all' || item.classList.contains(category)) {
+                    item.style.display = 'block';
+                    setTimeout(() => item.style.opacity = '1', 50);
+                } else {
+                    item.style.opacity = '0';
+                    setTimeout(() => item.style.display = 'none', 300);
+                }
+            });
+        }
+
+        // --- 9. FORM VALIDATION & TOAST ALERT ---
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const toastEl = document.getElementById('contactToast');
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            document.getElementById("contactForm").reset();
+        }
+
+        // --- 10. THEME TOGGLE ---
+        const themeBtn = document.getElementById("themeBtn");
+        themeBtn.onclick = () => {
+            document.body.classList.toggle("light");
+            themeBtn.innerHTML = document.body.classList.contains("light") ? "☀️" : "🌙";
+        };
+
+        // --- 11. DYNAMIC MODAL INJECTOR ---
+        function setupModal(title, imgSrc, descText) {
+            document.getElementById("modalTitle").innerText = title;
+            document.getElementById("modalImage").src = imgSrc;
+            document.getElementById("modalDescription").innerText = descText;
+        }
+    </script>
+</body>
+</html>
